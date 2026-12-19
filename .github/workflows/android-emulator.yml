@@ -48,10 +48,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: |
-            appium --log appium.log &
-            sleep 10
-            pytest --reruns 1
+          script: bash scripts/run_android_tests.sh
 
       - uses: actions/upload-artifact@v4
         if: always()

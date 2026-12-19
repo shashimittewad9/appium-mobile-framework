@@ -26,6 +26,7 @@ appium-mobile-framework/
 ├── apps/                # the app file is downloaded here in CI
 ├── config/              # android.json, ios.json, settings.py
 ├── screens/             # base_screen.py, login_screen.py, products_screen.py
+├── scripts/             # run_android_tests.sh (starts Appium, runs tests, stops Appium)
 ├── tests/               # login and products tests
 ├── utils/               # driver factory, gestures, logger
 ├── conftest.py          # driver fixture, screenshot on failure

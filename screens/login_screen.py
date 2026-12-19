@@ -18,6 +18,11 @@ class LoginScreen(BaseScreen):
         self.tap(self.LOGIN)
 
     def error_text(self) -> str:
+        """Waits until the error banner has text, then returns it."""
         container = self.find(self.ERROR)
-        texts = [t.text for t in container.find_elements("xpath", ".//*") if t.text]
-        return " ".join(texts) or container.text
+
+        def _text(_driver):
+            texts = [t.text for t in container.find_elements("xpath", ".//*") if t.text]
+            return " ".join(texts) or container.text or False
+
+        return self.wait.until(_text)
