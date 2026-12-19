@@ -1,0 +1,10 @@
+{
+  "platformName": "Android",
+  "appium:automationName": "UiAutomator2",
+  "appium:deviceName": "Android Emulator",
+  "appium:app": "apps/sample-app.apk",
+  "appium:appWaitActivity": "*",
+  "appium:autoGrantPermissions": true,
+  "appium:newCommandTimeout": 120,
+  "appium:noReset": false
+}

@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.env
+reports/
+apps/*.apk
+apps/*.app
+apps/*.zip
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,44 @@
+from appium.webdriver.common.appiumby import AppiumBy
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+from utils.gestures import scroll_down
+from utils.logger import get_logger
+
+
+class BaseScreen:
+    """Shared waits and actions. Screens use accessibility ids, which work on both platforms."""
+
+    def __init__(self, driver, timeout: int = 20):
+        self.driver = driver
+        self.wait = WebDriverWait(driver, timeout)
+        self.log = get_logger(self.__class__.__name__)
+
+    @staticmethod
+    def a11y(value: str):
+        return (AppiumBy.ACCESSIBILITY_ID, value)
+
+    def find(self, locator):
+        return self.wait.until(EC.presence_of_element_located(locator))
+
+    def tap(self, locator):
+        self.wait.until(EC.element_to_be_clickable(locator)).click()
+
+    def type(self, locator, text: str):
+        el = self.find(locator)
+        el.clear()
+        el.send_keys(text)
+
+    def is_visible(self, locator, timeout: int = 5) -> bool:
+        try:
+            WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(locator))
+            return True
+        except Exception:
+            return False
+
+    def scroll_to(self, locator, max_swipes: int = 5):
+        for _ in range(max_swipes):
+            if self.is_visible(locator, timeout=1):
+                return self.find(locator)
+            scroll_down(self.driver)
+        return self.find(locator)
