@@ -47,8 +47,25 @@ class BaseScreen:
         return self.wait.until(_text)
 
     def scroll_to(self, locator, max_swipes: int = 5):
+        """Brings the element on screen. On Android, UiScrollable scrolls the list itself,
+        which is steadier than swipes; on iOS, or if that fails, fall back to swipes."""
+        if self.is_visible(locator, timeout=2):
+            return self.find(locator)
+        if locator[0] == AppiumBy.ACCESSIBILITY_ID and self._is_android():
+            selector = (
+                "new UiScrollable(new UiSelector().scrollable(true))"
+                f'.scrollIntoView(new UiSelector().description("{locator[1]}"))'
+            )
+            try:
+                self.driver.find_element(AppiumBy.ANDROID_UIAUTOMATOR, selector)
+            except Exception:
+                self.log.info("UiScrollable could not reach %s; swiping instead", locator[1])
         for _ in range(max_swipes):
-            if self.is_visible(locator, timeout=1):
+            if self.is_visible(locator, timeout=2):
                 return self.find(locator)
             scroll_down(self.driver)
         return self.find(locator)
+
+    def _is_android(self) -> bool:
+        caps = getattr(self.driver, "capabilities", {}) or {}
+        return str(caps.get("platformName", "")).lower() == "android"
