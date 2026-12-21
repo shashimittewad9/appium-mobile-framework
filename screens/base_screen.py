@@ -36,6 +36,16 @@ class BaseScreen:
         except Exception:
             return False
 
+    def text_in(self, locator) -> str:
+        """Waits until the element or its children show text, then returns all of it."""
+        container = self.find(locator)
+
+        def _text(_driver):
+            texts = [t.text for t in container.find_elements("xpath", ".//*") if t.text]
+            return " ".join(texts) or container.text or False
+
+        return self.wait.until(_text)
+
     def scroll_to(self, locator, max_swipes: int = 5):
         for _ in range(max_swipes):
             if self.is_visible(locator, timeout=1):

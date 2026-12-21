@@ -5,6 +5,19 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      marker:
+        description: "pytest marker to run (smoke, regression); empty runs all"
+        default: ""
+  schedule:
+    - cron: "30 1 * * *"   # every night at 7:00 IST
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   android:
@@ -43,12 +56,14 @@ jobs:
 
       - name: Run tests on an Android emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MARKER: ${{ github.event.inputs.marker }}
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: bash scripts/run_android_tests.sh
+          script: bash scripts/run_android_tests.sh ${MARKER:+-m "$MARKER"}
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -57,3 +72,57 @@ jobs:
           path: |
             reports/
             appium.log
+
+      - name: Keep the trend from the last published report
+        if: always()
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: last-report
+      - name: Add run details to the report
+        if: always()
+        run: |
+          mkdir -p reports/allure-results
+          if [ -d last-report/history ]; then cp -r last-report/history reports/allure-results/; fi
+          cat > reports/allure-results/executor.json <<EOF
+          {"name": "GitHub Actions", "type": "github", "buildName": "Run ${{ github.run_number }}",
+           "buildUrl": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+           "reportName": "Appium mobile framework"}
+          EOF
+          printf 'Platform=Android 14 (API 34) emulator\nDriver=UiAutomator2\nApp=Sauce Labs sample app\nTrigger=${{ github.event_name }}\n' \
+            > reports/allure-results/environment.properties
+      - uses: actions/setup-java@v4
+        if: always()
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build Allure report
+        if: always()
+        run: |
+          npm install -g allure-commandline
+          allure generate reports/allure-results -o reports/allure-report --clean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-report
+          path: reports/allure-report
+
+  publish:
+    needs: android
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+      - name: Publish the report to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: allure-report
+          force_orphan: true
+          commit_message: "Publish Allure report for run ${{ github.run_number }}"

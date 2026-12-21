@@ -10,5 +10,6 @@
      "error": "Username is required"},
     {"case": "empty password", "username": "standard_user", "password": "",
      "error": "Password is required"}
-  ]
+  ],
+  "checkout": {"first_name": "Asha", "last_name": "Patil", "postal_code": "411057"}
 }

@@ -17,6 +17,9 @@ class ProductsScreen(BaseScreen):
         badge = self.find(self.CART).find_elements("xpath", ".//android.widget.TextView")
         return badge[0].text if badge else "0"
 
+    def open_cart(self):
+        self.tap(self.CART)
+
     def logout(self):
         self.tap(self.MENU)
         self.tap(self.LOGOUT)

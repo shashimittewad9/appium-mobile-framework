@@ -16,6 +16,11 @@ def users():
     return DATA["users"]
 
 
+@pytest.fixture(scope="session")
+def checkout_data():
+    return DATA["checkout"]
+
+
 @pytest.fixture
 def driver():
     drv = create_driver()

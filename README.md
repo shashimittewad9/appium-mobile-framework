@@ -1,6 +1,10 @@
 # Mobile test automation framework (Appium, Python, pytest)
 
-![android-tests](https://github.com/shashimittewad9/appium-mobile-framework/actions/workflows/android-emulator.yml/badge.svg)
+[![android-tests](https://github.com/shashimittewad9/appium-mobile-framework/actions/workflows/android-emulator.yml/badge.svg)](https://github.com/shashimittewad9/appium-mobile-framework/actions/workflows/android-emulator.yml)
+[![Allure report](https://img.shields.io/badge/Allure-live%20report-orange)](https://shashimittewad9.github.io/appium-mobile-framework/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Live test report:** https://shashimittewad9.github.io/appium-mobile-framework/ (updated after every run on `main` and every night)
 
 Native mobile app tests with **Appium** and **pytest**, run on an Android emulator inside
 GitHub Actions, so no laptop, Mac or physical phone is needed. The app under test is the
@@ -15,9 +19,10 @@ public Sauce Labs sample shopping app.
 | Cross-platform config | `config/android.json` and `config/ios.json`, picked with `PLATFORM=` |
 | Explicit waits | `WebDriverWait` everywhere, implicit wait off |
 | Gestures | W3C touch actions for swipe and scroll (`utils/gestures.py`) |
-| Data-driven tests | Login cases from `test_data.json` |
+| Data-driven tests | Login cases and checkout details from `test_data.json` |
+| End-to-end flow | Log in, add to cart, cart, checkout details, overview, order confirmation |
 | Failure evidence | Screenshot and page source attached to Allure |
-| CI | Android emulator (API 34) in GitHub Actions with Appium and UiAutomator2 |
+| CI | Android emulator (API 34) in GitHub Actions with Appium and UiAutomator2; nightly run; Allure report with trend published to GitHub Pages |
 
 ## Project structure
 
@@ -25,9 +30,9 @@ public Sauce Labs sample shopping app.
 appium-mobile-framework/
 ├── apps/                # the app file is downloaded here in CI
 ├── config/              # android.json, ios.json, settings.py
-├── screens/             # base_screen.py, login_screen.py, products_screen.py
+├── screens/             # base, login, products, cart and checkout screens
 ├── scripts/             # run_android_tests.sh (starts Appium, runs tests, stops Appium)
-├── tests/               # login and products tests
+├── tests/               # login, products, cart and checkout tests
 ├── utils/               # driver factory, gestures, logger
 ├── conftest.py          # driver fixture, screenshot on failure
 ├── test_data.json
@@ -78,8 +83,12 @@ Report: `allure serve reports/allure-results` (needs the
 
 ## CI
 
-Every push to `main` starts an Android emulator in GitHub Actions, installs Appium, downloads the
-app and runs the suite. Download **android-test-report** from the run's artifacts.
+Every push to `main`, and a nightly run at 7:00 IST, starts an Android emulator in GitHub Actions,
+installs Appium, downloads the app and runs the suite. The Allure report, with screenshots and page
+source for any failure, is published to [GitHub Pages](https://shashimittewad9.github.io/appium-mobile-framework/).
+
+To run one group by hand: **Actions** > **android-tests** > **Run workflow**, and type `smoke` or
+`regression`.
 
 ## iOS
 
@@ -89,3 +98,8 @@ Xcode, so the next step is a `macos-latest` GitHub Actions job with the iOS simu
 ## Author
 
 Shashikant Mittewad, Senior SDET / QA Automation Engineer
+[Portfolio](https://shashimittewad9.github.io/) · [LinkedIn](https://www.linkedin.com/in/shashikant-mittewad)
+
+## License
+
+MIT, see [LICENSE](LICENSE).
