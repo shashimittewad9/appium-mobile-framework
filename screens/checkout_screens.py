@@ -12,7 +12,10 @@ class CheckoutInfoScreen(BaseScreen):
     CONTINUE = BaseScreen.a11y("test-CONTINUE")
     ERROR = BaseScreen.a11y("test-Error message")
     # Fallback for app builds where the checkout error has no accessibility id
-    ERROR_TEXT = (AppiumBy.XPATH, "//*[contains(@text, 'is required') or contains(@label, 'is required')]")
+    ERROR_TEXT = (
+        AppiumBy.XPATH,
+        "//*[contains(@text, 'is required') or contains(@label, 'is required')]",
+    )
 
     def wait_until_shown(self):
         self.find(self.FIRST_NAME)
