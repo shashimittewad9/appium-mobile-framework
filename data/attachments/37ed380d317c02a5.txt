@@ -1,0 +1,2 @@
+INFO     utils.driver_factory:driver_factory.py:12 Starting Android session on http://127.0.0.1:4723
+INFO     LoginScreen:login_screen.py:15 Logging in as locked_out_user
