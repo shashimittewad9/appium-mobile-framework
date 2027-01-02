@@ -1,0 +1,1 @@
+[{"values":["Android 14 (API 34) emulator"],"name":"Platform"},{"values":["UiAutomator2"],"name":"Driver"},{"values":["Sauce Labs sample app"],"name":"App"},{"values":["schedule"],"name":"Trigger"}]
